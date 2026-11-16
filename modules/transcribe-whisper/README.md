@@ -11,7 +11,7 @@ Speech-to-text via FFmpeg whisper filter (optional).
 **Usage:**
 
 ```
-node studio.mjs transcribe <project> <asset-id> [--language=en]
+reeledits transcribe <project> <asset-id> [--language=en]
 ```
 
-**Notes:** Models are NOT downloaded automatically. Enable: download e.g. ggml-base.en.bin from huggingface.co/ggerganov/whisper.cpp into models/whisper/, then `node studio.mjs doctor`.
+**Notes:** Models are NOT downloaded automatically. Enable: download e.g. ggml-base.en.bin from huggingface.co/ggerganov/whisper.cpp into models/whisper/ in the workspace (or ~/.reeledits/models/whisper/ to share it across workspaces), then `reeledits doctor`.

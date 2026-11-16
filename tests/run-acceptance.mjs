@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {PROJECTS, STUDIO, readJson, rel, setupEnv, writeJson} from '../modules/_lib/core.mjs';
+import {PROJECTS, STUDIO, WORKSPACE, readJson, rel, setupEnv, writeJson} from '../modules/_lib/core.mjs';
 import {FIXTURES} from './fixtures.mjs';
 
 setupEnv();
@@ -20,7 +20,7 @@ const only = argv.filter((a) => !a.startsWith('--'));
 
 const studio = (...a) => {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [path.join(STUDIO, 'studio.mjs'), ...a], {cwd: STUDIO, encoding: 'utf8', maxBuffer: 1 << 26});
+  const r = spawnSync(process.execPath, [path.join(STUDIO, 'studio.mjs'), ...a], {cwd: WORKSPACE, encoding: 'utf8', maxBuffer: 1 << 26});
   return {ok: r.status === 0, out: (r.stdout || '') + (r.stderr || ''), secs: (Date.now() - t0) / 1000};
 };
 const merge = (a, b) => {

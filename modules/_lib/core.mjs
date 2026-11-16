@@ -2,14 +2,49 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import {spawnSync} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 
+// Two roots:
+//   STUDIO     the installed package (modules, library, templates, docs): read-only code
+//   WORKSPACE  where the user's videos live: the nearest folder (cwd upwards) holding
+//              reeledits.json, or $REELEDITS_WORKSPACE, or the current directory
 export const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const PROJECTS = path.join(STUDIO, 'projects', 'videos');
-export const CACHE = path.join(STUDIO, '.cache');
+export const CONFIG_NAME = 'reeledits.json';
+export const DEFAULT_CONFIG = {projects: 'videos', cache: '.reeledits'};
 
-// Keep every temp/cache write on the Studio drive (the system drive may be full).
+const findWorkspace = () => {
+  if (process.env.REELEDITS_WORKSPACE) return path.resolve(process.env.REELEDITS_WORKSPACE);
+  let d = process.cwd();
+  for (;;) {
+    if (fs.existsSync(path.join(d, CONFIG_NAME))) return d;
+    const up = path.dirname(d);
+    if (up === d) return process.cwd();
+    d = up;
+  }
+};
+export const WORKSPACE = findWorkspace();
+export const INITIALISED = fs.existsSync(path.join(WORKSPACE, CONFIG_NAME));
+export const CONFIG = {...DEFAULT_CONFIG, ...(INITIALISED ? JSON.parse(fs.readFileSync(path.join(WORKSPACE, CONFIG_NAME), 'utf8')) : {})};
+export const PROJECTS = path.resolve(WORKSPACE, CONFIG.projects);
+export const CACHE = path.resolve(WORKSPACE, CONFIG.cache);
+export const ASSETS = path.join(WORKSPACE, 'assets');
+// Whisper models: the workspace first, then a per-user folder shared by every workspace.
+export const MODEL_DIRS = [path.join(WORKSPACE, 'models', 'whisper'), path.join(os.homedir(), '.reeledits', 'models', 'whisper')];
+
+// Resolved through Node so it works whether dependencies are nested or hoisted.
+const require = createRequire(import.meta.url);
+export const remotionCli = () => {
+  try {
+    return path.join(path.dirname(require.resolve('@remotion/cli/package.json')), 'remotion-cli.js');
+  } catch {
+    return null;
+  }
+};
+
+// Keep every temp/cache write inside the workspace (the system drive may be full).
 export const setupEnv = () => {
   const tmp = path.join(CACHE, 'tmp');
   fs.mkdirSync(tmp, {recursive: true});
@@ -35,6 +70,8 @@ export const writeJson = (p, data) => {
 };
 export const posix = (p) => p.split(path.sep).join('/');
 export const rel = (from, to) => posix(path.relative(from, to));
+// Path as the user should read it: relative to where they ran the command.
+export const show = (p) => rel(process.cwd(), p) || '.';
 
 export const sha256 = (file) => {
   const h = crypto.createHash('sha256');
@@ -57,11 +94,11 @@ export const slug = (s) =>
 
 // ---------- projects ----------
 export const projectDir = (name) => {
-  if (!name) throw new Error('Project name required (see `node studio.mjs list`).');
+  if (!name) throw new Error('Project name required (see `reeledits list`).');
   const direct = path.resolve(name);
   if (fs.existsSync(path.join(direct, 'project.json'))) return direct;
   const p = path.join(PROJECTS, name);
-  if (!fs.existsSync(path.join(p, 'project.json'))) throw new Error(`No project "${name}" in ${PROJECTS}`);
+  if (!fs.existsSync(path.join(p, 'project.json'))) throw new Error(`No project "${name}" in ${PROJECTS}. See: reeledits list`);
   return p;
 };
 export const loadProject = (name) => {
@@ -162,9 +199,9 @@ export const warn = (...a) => console.log('  ! ', ...a);
 // Escapes a path for use inside an FFmpeg filter argument (drawtext fontfile, etc.).
 export const filterPath = (p) => posix(p).replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
 
-// First TTF/OTF font available: Studio assets first, then the OS (FFmpeg drawtext cannot read WOFF).
+// First TTF/OTF font available: workspace assets first, then the OS (FFmpeg drawtext cannot read WOFF).
 export const findTtf = (preferDir) => {
-  const dirs = [preferDir, path.join(STUDIO, 'assets', 'fonts')].filter(Boolean);
+  const dirs = [preferDir, path.join(ASSETS, 'fonts')].filter(Boolean);
   for (const d of dirs) {
     if (!fs.existsSync(d)) continue;
     const f = fs.readdirSync(d).find((x) => /\.(ttf|otf)$/i.test(x));

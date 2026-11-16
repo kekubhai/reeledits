@@ -1,17 +1,52 @@
 {
-  "name": "reeledits-studio",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Reusable, agent-driven video production studio (FFmpeg + Remotion).",
+  "name": "reeledits",
+  "version": "0.1.1",
+  "description": "Agent-driven video production studio: turn footage and a brief into a rendered, validated video (FFmpeg + Remotion).",
   "license": "MIT",
   "type": "module",
-  "bin": { "studio": "studio.mjs" },
+  "bin": {
+    "reeledits": "studio.mjs"
+  },
+  "files": [
+    "studio.mjs",
+    "modules",
+    "library",
+    "templates",
+    "docs",
+    "AGENTS.md",
+    "remotion.config.ts",
+    "tsconfig.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "video",
+    "remotion",
+    "ffmpeg",
+    "video-editing",
+    "ai-agent",
+    "claude-code",
+    "cli",
+    "reels",
+    "motion-graphics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kekubhai/reeledits.git"
+  },
+  "homepage": "https://github.com/kekubhai/reeledits#readme",
+  "bugs": {
+    "url": "https://github.com/kekubhai/reeledits/issues"
+  },
   "scripts": {
     "studio": "node studio.mjs",
     "doctor": "node studio.mjs doctor",
     "test": "node tests/run-acceptance.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/space-grotesk": "5.3.0",
     "@remotion/cli": "4.0.539",

@@ -52,7 +52,8 @@ export const renderEdit = (dir, edl, out, {draft = false} = {}) => {
       ? `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}`
       : `scale=${W}:${H}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=black`;
     const zoom = c.zoom ? `,zoompan=z='min(${c.zoom}, 1+(${c.zoom}-1)*on/${Math.round(d * fps)})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${W}x${H}:fps=${fps}` : '';
-    const grade = gradeChain({grade: c.grade ?? edl.grade ?? 'none', denoise: c.denoise ?? edl.denoise});
+    // Optional raw per-clip filter (e.g. "eq=gamma=1.4") appended after the grade: shot matching.
+    const grade = [gradeChain({grade: c.grade ?? edl.grade ?? 'none', denoise: c.denoise ?? edl.denoise}), c.filter].filter(Boolean).join(',');
     chains.push(`[${vi}:v]${c.crop ? `crop=${c.crop},` : ''}setpts=(PTS-STARTPTS)/${speed},fps=${fps},${scale}${zoom},setsar=1${grade ? ',' + grade : ''},format=yuv420p,trim=duration=${d.toFixed(3)},settb=1/${fps}[v${i}]`);
 
     const keepAudio = c.audio !== false && info.audio.length && !isImage;

@@ -11,7 +11,7 @@ Stage orchestration for timeline / ffmpeg-edit / custom methods.
 **Usage:**
 
 ```
-node studio.mjs render <project> [--draft|--final]
+reeledits render <project> [--draft|--final]
 ```
 
 **Notes:** Add a new production method by adding a branch in renderProject().

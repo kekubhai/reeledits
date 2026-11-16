@@ -11,7 +11,7 @@ Visual cut / content-change detection.
 **Usage:**
 
 ```
-node studio.mjs analyze <project> <asset-id>
+reeledits analyze <project> <asset-id>
 ```
 
 **Notes:** Threshold 0.3 by default; lower for subtle changes (screen recordings).

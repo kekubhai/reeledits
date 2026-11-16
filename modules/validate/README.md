@@ -11,7 +11,7 @@ Technical validation + review contact sheet.
 **Usage:**
 
 ```
-node studio.mjs validate <project> [file]
+reeledits validate <project> [file]
 ```
 
 **Notes:** Checks: streams, resolution, fps, duration, pixel format, silence, clipping, loudness, tail decay, black/frozen segments, subtitle sanity. Passing is necessary, not sufficient: look at the sheet.

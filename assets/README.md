@@ -16,6 +16,6 @@ Add a sidecar `<file>.meta.json` describing usage rights, for example:
 { "tags": ["calm", "piano"], "license": "Purchased from X, commercial OK, no attribution", "notes": "loops at 32 s" }
 ```
 
-Then run `node studio.mjs intake --library` to refresh `catalog.json`.
+Then run `reeledits intake --library` to refresh `catalog.json`.
 
 A file being here does **not** mean it may be used commercially. Check the licence first.

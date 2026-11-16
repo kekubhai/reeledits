@@ -5,7 +5,7 @@
 //   custom       project's own commands (project.json production.custom.steps)
 import fs from 'node:fs';
 import path from 'node:path';
-import {STUDIO, describeMedia, ensureDir, exists, hashOf, log, readJson, rel, run, warn, writeJson} from '../_lib/core.mjs';
+import {STUDIO, describeMedia, ensureDir, exists, hashOf, log, readJson, rel, remotionCli, run, show, warn, writeJson} from '../_lib/core.mjs';
 import {prepareMedia} from '../prepare/index.mjs';
 import {synthMusic, synthSfx} from '../music-synth/index.mjs';
 import {mix} from '../mix/index.mjs';
@@ -105,9 +105,9 @@ const finish = (ctx, {master, duration, cues, quality}) => {
   );
   const summary = writeReport(report, path.join(outDir, quality === 'draft' ? 'validation-draft.json' : 'validation.json'));
   log('\n' + summary);
-  log(`\nMaster:  ${rel(STUDIO, master)}`);
-  deliver.forEach((d) => log(`Also:    ${rel(STUDIO, path.join(dir, d))}`));
-  if (report.sheet) log(`Review:  ${rel(STUDIO, report.sheet)}  <- look at this before calling it done`);
+  log(`\nMaster:  ${show(master)}`);
+  deliver.forEach((d) => log(`Also:    ${show(path.join(dir, d))}`));
+  if (report.sheet) log(`Review:  ${show(report.sheet)}  <- look at this before calling it done`);
   log(report.ok ? '\nValidation: PASS (technical). Visual review still required.' : '\nValidation: FAIL, see above.');
   return report;
 };
@@ -177,14 +177,15 @@ const renderCustom = (ctx, quality, opts) => {
       continue;
     }
     log(`  $ ${s.run.join(' ')}`);
-    const [cmd, ...args] = s.run.map((a) => a.replace('{STUDIO}', STUDIO).replace('{PROJECT}', dir).replace('{QUALITY}', quality));
+    // {REMOTION} is the Remotion CLI script; the old {STUDIO}/node_modules/... spelling still works.
+    const [cmd, ...args] = s.run.map((a) => a.replace('{STUDIO}/node_modules/@remotion/cli/remotion-cli.js', '{REMOTION}').replace('{REMOTION}', remotionCli() || '{REMOTION}').replace('{STUDIO}', STUDIO).replace('{PROJECT}', dir).replace('{QUALITY}', quality));
     run(cmd === 'node' ? process.execPath : cmd, args, {cwd: dir, quiet: false});
   }
   const master = path.join(dir, c.master);
   const o = project.output || {};
   const report = validateVideo(master, {width: o.width, height: o.height, fps: o.fps, duration: c.duration, loudness: o.loudness}, {reviewDir: path.join(dir, 'renders', 'review'), subtitles: (c.subtitles || []).map((s) => path.join(dir, s))});
   log('\n' + writeReport(report, path.join(dir, 'output', 'validation.json')));
-  if (report.sheet) log(`Review:  ${rel(STUDIO, report.sheet)}`);
+  if (report.sheet) log(`Review:  ${show(report.sheet)}`);
   return report;
 };
 
@@ -204,6 +205,6 @@ export const validateProject = (ctx, file) => {
   const subs = ['srt', 'vtt'].map((e) => path.join(dir, 'output', `${name}.${e}`)).filter(exists);
   const r = validateVideo(master, {width: o.width, height: o.height, fps: o.fps, loudness: o.loudness}, {reviewDir: path.join(dir, 'renders', 'review'), subtitles: subs});
   log(writeReport(r, path.join(dir, 'output', 'validation.json')));
-  if (r.sheet) log(`Review: ${rel(STUDIO, r.sheet)}`);
+  if (r.sheet) log(`Review: ${show(r.sheet)}`);
   return r;
 };

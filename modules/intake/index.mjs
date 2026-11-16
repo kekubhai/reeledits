@@ -1,7 +1,7 @@
 // Asset intake: scan, probe, hash, preview and catalogue files. Never modifies inputs.
 import fs from 'node:fs';
 import path from 'node:path';
-import {STUDIO, describeMedia, ensureDir, ffmpeg, log, readJson, rel, sha256, slug, warn, writeJson} from '../_lib/core.mjs';
+import {ASSETS, CACHE, WORKSPACE, describeMedia, ensureDir, ffmpeg, log, readJson, rel, sha256, show, slug, warn, writeJson} from '../_lib/core.mjs';
 
 const KINDS = {
   video: ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v', 'mts', 'm2ts', 'mxf', 'flv', 'wmv', '3gp', 'mpg', 'mpeg'],
@@ -150,7 +150,7 @@ export const scan = ({base, roots, manifest, previews, scope}) => {
   };
   writeJson(manifest, result);
 
-  log(`Intake (${scope}): ${assets.length} files (${added} new, ${changed} changed, ${missing.length} missing) -> ${rel(STUDIO, manifest)}`);
+  log(`Intake (${scope}): ${assets.length} files (${added} new, ${changed} changed, ${missing.length} missing) -> ${show(manifest)}`);
   for (const a of assets) {
     const m = a.media;
     const spec = m?.video
@@ -180,9 +180,9 @@ export const intakeProject = (dir) =>
 
 export const intakeLibrary = () =>
   scan({
-    base: STUDIO,
-    roots: [path.join(STUDIO, 'assets')],
-    manifest: path.join(STUDIO, 'assets', 'catalog.json'),
-    previews: path.join(STUDIO, '.cache', 'catalog-previews'),
+    base: WORKSPACE,
+    roots: [ASSETS],
+    manifest: path.join(ASSETS, 'catalog.json'),
+    previews: path.join(CACHE, 'catalog-previews'),
     scope: 'library',
   });
