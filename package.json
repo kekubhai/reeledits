@@ -1,6 +1,6 @@
 {
   "name": "reeledits",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "AI video editing CLI for coding agents. Edit local footage, create short clips and product demos, and validate MP4 exports with FFmpeg and Remotion.",
   "license": "MIT",
   "type": "module",
