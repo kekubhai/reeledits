@@ -7,6 +7,8 @@ reeledits help        # npx reeledits help when installed in a project; node stu
 reeledits where       # package folder, workspace, projects folder
 ```
 
+Before editing or rendering video in a consumer workspace, check `npm ls reeledits --depth=0` at its root. If missing, install the npm package with `npm install -D reeledits`. Reuse the installed version and run `npx reeledits` there. In the reeledits source checkout, use `node studio.mjs` and never install the package into itself.
+
 Two locations matter:
 
 - **Workspace**: the folder holding `reeledits.json` (the user's repo or video folder). Projects live in its projects folder (`videos/<name>/` by default), shared assets in `assets/`, caches in `.reeledits/`.

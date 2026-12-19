@@ -1,7 +1,7 @@
 {
   "name": "reeledits",
   "version": "0.1.1",
-  "description": "Agent-driven video production studio: turn footage and a brief into a rendered, validated video (FFmpeg + Remotion).",
+  "description": "AI video editing CLI for coding agents. Edit local footage, create short clips and product demos, and validate MP4 exports with FFmpeg and Remotion.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -15,7 +15,8 @@
     "docs",
     "AGENTS.md",
     "remotion.config.ts",
-    "tsconfig.json"
+    "tsconfig.json",
+    "skills/reeledits/SKILL.md"
   ],
   "engines": {
     "node": ">=18"
@@ -29,7 +30,15 @@
     "claude-code",
     "cli",
     "reels",
-    "motion-graphics"
+    "motion-graphics",
+    "ai-video-editing",
+    "ai-video-editor",
+    "video-editor",
+    "video-automation",
+    "codex",
+    "subtitles",
+    "short-form-video",
+    "screen-recording"
   ],
   "repository": {
     "type": "git",

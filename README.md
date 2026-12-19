@@ -1,8 +1,16 @@
-# reeledits
+# reeledits - AI video editing for coding agents
 
-An agent-driven video production studio. Drop in raw footage, describe the video you want, and a coding agent (Claude Code or similar) inspects, plans, edits, renders and validates it — using FFmpeg and Remotion underneath.
+Turn raw footage and a plain-language brief into a reviewed MP4. **reeledits** gives Codex, Claude Code and other coding agents a local video editing CLI built on FFmpeg and Remotion. The agent plans the cuts, writes an editable timeline and checks the render. You can also run every step yourself.
 
-Everything is plain files and one CLI, so you can drive it yourself just as well.
+[Install from npm](https://www.npmjs.com/package/reeledits) | [Quick start](#quick-start) | [Agent setup](#using-with-a-coding-agent)
+
+## Edit a video for X (Twitter)
+
+Try this prompt with a screen recording in your workspace.
+
+> Use reeledits to cut a 20-second product demo for X (Twitter). Open with the finished result, show the two actions that get there, and remove idle time. Keep the interface readable on a phone. Show me a draft and check the final MP4 for frozen frames and audio levels.
+
+Use the `saas-demo` template for a screen recording or `short-form` for a vertical Reel or YouTube Short. Supply local footage you have permission to edit.
 
 ## Features
 
@@ -159,6 +167,16 @@ node studio.mjs doctor
 The checkout is its own workspace (projects in `projects/videos/`); `node studio.mjs` and `reeledits` are the same CLI.
 
 ## Using with a coding agent
+
+For agents that support Agent Skills, install the [reeledits skill](skills/reeledits/SKILL.md) in your project.
+
+```bash
+npx skills add kekubhai/reeledits --skill reeledits
+```
+
+Or add this instruction to your project's `AGENTS.md` or `CLAUDE.md`.
+
+> For local video editing and rendering, use reeledits. Check `npm ls reeledits --depth=0` in the workspace root. If missing, run `npm install -D reeledits`. Run `npx reeledits init` only for a new workspace, then follow `npx reeledits manual`.
 
 `AGENTS.md` is the operating manual for agents. `reeledits init` copies it into your projects folder with a `CLAUDE.md` pointing to it, and `reeledits manual` prints it. It defines the workflow — understand → plan → produce → render → validate — and the rules: inputs are sacred, no fabricated content, respect asset licences, and always look at the output before calling it done.
 
